@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Question | Eco Earth{% endblock %}
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+<style>
+    .question-container {
+        width: 80%; /* 横幅を80%に設定 */
+        max-width: 800px; /* 最大幅を800pxに設定 */
+        margin: 0 auto; /* 中央揃え */
+    }
+    .question-text {
+        font-size: 20px;
+        margin-bottom: 30px;
+        margin-top: 10px;
+    }
+    .choices {
+        list-style-type: none;
+        padding: 0;
+    }
+    .choice {
+        font-size: 20px;
+        margin: 10px 0;
+    }
+
+    .button-container {
+        text-align: center; /* 子要素のボタンを中央揃え */
+        margin-top: 20px; /* 上部に余白を追加（任意） */
+    }
+   
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Eco Learning </h1>
+            <h1>{{category}}</h1>
+            <p style="font-size:30px;" class="float-end">{{question_num}}/{{total_questions}}</p>
+        </div>
+</div>
+</header> 
+{% endblock %}
+    
+{% block contents %}
+<div class="question-container">
+    <h5 class="float-start">問題</h5><br>
+    <div class="question-text">{{ question.question_text }}</div>
+    <form method="post"> 
+        {% csrf_token %}
+        <ul class="choices">
+        <li class="choice">
+        <p>a：{{ question.choice_a }}</p>
+        </li>
+        <li class="choice">
+        <p>b：{{ question.choice_b }}</p>
+        </li>
+        <li class="choice">
+        <p>c：{{ question.choice_c }}</p>
+        </li>
+        <li class="choice">
+        <p>d：{{ question.choice_d }}</p>
+        </li>
+        </ul>
+        <div class="button-container">
+        <button class="btn btn-success" type="submit" name="choice" value="a">a</button>
+        <button class="btn btn-success" type="submit" name="choice" value="b">b</button>
+        <button class="btn btn-success" type="submit" name="choice" value="c">c</button>
+        <button class="btn btn-success" type="submit" name="choice" value="d">d</button>
+        </div>
+    </form>
+</div> 
+{% endblock %}
+
+{% block extrajs %}{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}環境協力型SNSウェブアプリケーション|Eco Earth{% endblock %}
+
+{% block header %}
+
+<header class="masthead text-center text-white">
+    <div class="masthead-content">
+        <div class="container">
+        <h1 class="masthead-heading mb-0">Eco Earth</h1>
+        <h2 class="masthead-subheading mb-0">環境協力型SNS</h2>
+        {% if user.is_authenticated %}
+        <h10 class="masthead-subheading mb-0 ">今日もエコ活動に励みましょう！{{user}}さん！</h10>
+        {% else %}
+        <a href="{% url 'account_login'%}" class="btn btn-success btn-xl rounded-pill mt-5 ">LOG IN</a>
+        {% endif %}
+        </div>
+    </div>
+    <div class="bg-circle-1 bg-circle"></div>
+    <div class="bg-circle-2 bg-circle"></div>
+    <div class="bg-circle-3 bg-circle"></div>
+    <div class="bg-circle-4 bg-circle"></div>
+</header>
+{% endblock %}
+
+{% block contents %}
+<section>
+    <div class="container">
+        <div class="row algin-items-center">
+            <div class="col-lg-6 order-lg-2">
+                <div class="p-5">
+                    <img class="img-fluid rounded-circle" src="{% static 'assets/img/OIP.jpg'%}" alt="">
+                </div>
+            </div>
+            <div class="col-lg-6 order-lg-1">
+                <div class="p-5">
+                {% if user.is_authenticated %}
+                <h2 class="display-4">Eco Check List</h2>
+                    {% if daily_score != None %}
+                        <p>{{user}}さんの今日のエコチェックリストの結果は受理されました。<br>
+                            明日も引き続きエコ活動を頑張っていきましょう！ </p>
+                    {% else %}
+                        <p>今日一日の自身のエコ活動を見直し、チェックましょう！</p>
+                        <a href="{% url 'eco_earth:eco_check'%}" class="btn btn-success btn-xl rounded-pill my-0 " >Go</a>
+                    {% endif %}
+                {% else %}
+                <h2 class="display-4">Eco Check List</h2>
+                <p>今日一日の自身のエコ活動を見直し、チェックましょう！</p>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="row algin-items-center">
+            <div class="col-lg-6">
+                <div class="p-5">
+                    <img class="img-fluid rounded-circle" src="{% static 'assets/img/earth2.png'%}" alt="">
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="p-5">
+                <h2 class="display-4">Eco Earth</h2>
+                {% if user.is_authenticated %}
+                <p>{{user}}さんの又は全ユーザーの日々のエコ活動が反映された地球が見れます</p>
+                <a href="{% url 'eco_earth:eco_earth'%}" class="btn btn-success btn-xl rounded-pill my-0 " >Go</a>
+                {% else %}
+                <p>あなたの又は全ユーザーの日々のエコ活動が反映された地球が見れます</p>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="row algin-items-center">
+            <div class="col-lg-6 order-lg-2">
+                <div class="p-5">
+                    <img class="img-fluid rounded-circle" src="{% static 'assets/img/gomi.jpg'%}" alt="">
+                </div>
+            </div>
+            <div class="col-lg-6 order-lg-1">
+                <div class="p-5">
+                {% if user.is_authenticated %}
+                <h2 class="display-4" >Eco Post</h2>
+                <p>{{user}}さんの日々のエコ活動を投稿することができ、他ユーザーの投稿も閲覧することができます</p>
+                <a href="{% url 'eco_earth:post'%}" class="btn btn-success btn-xl rounded-pill my-0 " >Go</a>
+                {% else %}
+                <h2 class="display-4" >Eco Post</h2>
+                <p>あなたの日々のエコ活動を投稿することができ、他ユーザーの投稿も閲覧することができます</p>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="row algin-items-center">
+            <div class="col-lg-6 ">
+                <div class="p-5">
+                    <img class="img-fluid rounded-circle" src="{% static 'assets/img/環境問題.jpg'%}" alt="">
+                </div>
+            </div>
+            <div class="col-lg-6 order-lg-1">
+                <div class="p-5">
+                {% if user.is_authenticated %}
+                <h2 class="display-4">Eco Learning</h2>
+                <p>環境学習に取り組もう！</p>
+                <a href="{% url 'eco_earth:learning'%}" class="btn btn-success btn-xl rounded-pill my-0 " >Go</a>
+                {% else %}
+                <h2 class="display-4">Eco Learning</h2>
+                <p>環境学習に取り組もう！</p>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+        

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}User Search |Eco Earth{% endblock %}
+
+{% block active_search %}active{% endblock %}
+
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+<style>
+.profile-header img {
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    margin-right: 20px;
+}
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">User Search</h1>
+            <p class="lead mb-0">ユーザーを検索できます。</p>
+        </div>
+</div>
+</header>
+{% endblock %}
+    
+{% block contents %}
+<div class="container my-div-style">
+    <div class="row">
+        <div class="col-md-12">
+            {% comment %} {% if request.path == '/user_search/' or request.path|slice:'0:13' == '/user_search/' and request.path|slice:'13:'|length > 0 %}  {% endcomment %}
+            <form class="input-group" method="get" action="{% url 'eco_earth:search' %}">
+                <input type="search" value="{{request.GET.query}}" class="form-control" name="keyword" type="text" placeholder="ユーザー名で検索…" aria-label="Enter search term..." aria-describedby="button-search">
+                <button class="btn btn-success" id="button-search" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-12">
+            {% if keyword %}
+            　　{% if profiles %}
+                <h2>{{ keyword }}の検索結果</h2>
+                <ul class="list-group">
+                    {% for profile in profiles %}
+                    {% if profile.profile_image %}
+                    <div class=" profile-header">
+                        <a style="color:black;" href="{% url 'eco_earth:profile_individual' profile.user %}">
+                        <img src="{{ profile.profile_image.url }}" alt="プロフィール画像">
+                        {{ profile.user.username }}
+                        </a> 
+                    </div>
+                    {% else %}
+                    <div class=" profile-header">
+                        <a style="color:black;" href="{% url 'eco_earth:profile_individual' profile.user %}">
+                        <img src="{% static 'assets/img/default_profile.png'%}" alt="デフォルトプロフィール画像">
+                        {{ profile.user.username }}
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <h2>{{ keyword }}の検索結果</h2>
+                <p>該当するユーザーが見つかりませんでした。</p>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extrajs %}{% endblock %}
+

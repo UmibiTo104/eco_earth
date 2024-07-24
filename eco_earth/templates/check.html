@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eco Check List|Eco Earth{% endblock %}
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+<style>
+    .centered-form {
+        text-align: center;
+    }
+    .centered-form form {
+        display: inline-block;
+        text-align: left;
+    }
+
+    /* チェック項目とチェックボックスのスタイル */
+    table {
+        border-collapse: collapse; /* セルの境界線を重ねる */
+        width: 100%;
+        margin-top: 20px; /* テーブル上部に余白を追加 */
+    }
+    th, td {
+        border: 1px solid black; /* 境界線のスタイルを指定 */
+        padding: 40px; /* セル内の余白を追加 */
+        text-align: left;
+        font-size: 30px;
+    }
+    /* h タグのスタイル */
+    h1 {
+        font-size: 40px; /* h1 タグのフォントサイズを大きくする */
+        text-align: center; /* h1 タグを中央揃えにする */
+        color:forestgreen;
+    }
+    /* チェックボックスのスタイル */
+    input[type="checkbox"] {
+        transform: scale(1.5); /* チェックボックスのサイズを1.5倍にする */
+        margin-right: 10px; /* チェックボックスとテキストの間隔を追加 */
+    }
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Eco Check List </h1>
+            <p class="lead mb-0">今日一日の自身のエコ活動を見直し、チェックましょう！</p>
+        </div>
+</div>
+</header>
+{% endblock %}
+
+{% block contents %}
+{% comment %} <h1>Daily Scores</h1>
+    <ul>
+        {% for score in daily_scores %}
+            <li>{{ score.date }} - {{ score.daily_score }}
+            </li>
+        {% endfor %}
+    </ul>
+    
+    <p>{{ total_score }}
+        {{daily_scores_count}}
+        {{score_percent}}％
+    </p> {% endcomment %}
+<div class="centered-form">
+<form method="post" id="check-item-form">
+    {% csrf_token %}
+    <table>
+        <thead>
+            <tr>
+            <h1>エコチェックリスト</h1>  
+            <button type="button" style="margin-bottom:20px;" class="btn btn-success float-end" id="select-all-btn">すべて選択</button>
+            <button type="button" style="margin-right:20px; margin-bottom:20px;" class="btn btn-success float-end" id="not-select-all-btn">すべて解除</button>
+            </tr>   
+        </thead>
+        <tbody>
+            {% for check_item in form.check_items %}
+                <tr>
+                    <td>{{ check_item }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p></p>
+    <button class="btn btn-success" type="submit" >送信</button>
+</form>
+</div>
+{% endblock %}
+
+
+{% block extrajs %}
+<script type="text/javascript">
+    document.getElementById('select-all-btn').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('#check-item-form input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = true;
+        });
+    });
+    document.getElementById('not-select-all-btn').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('#check-item-form input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+    });
+</script>
+{% endblock %}
+

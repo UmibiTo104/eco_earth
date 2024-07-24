@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eco Earth|Eco Earth{% endblock %}
+
+{% block active_eco_earth %}active{% endblock %}
+
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+<style>
+    body { margin: 0; }
+    canvas { display:block; }
+    .centered-form {
+        text-align: center;}
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+    <div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Eco Earth</h1>
+            <p class="lead mb-0">{{ other_user.username }}さんの地球</p>
+        </div>
+    </div>
+</header>
+{% endblock %}
+
+{% block contents %}
+<div>
+<a class="btn btn-success float-end"  href="{% url 'eco_earth:profile_individual' other_user %}">Back to profile</a>
+</div>
+
+{% if date_diff != 0 %}
+    <p class="lead mb-0 centered-form">
+        <br>総合スコア：{{total_score}}/{{perfect_score}}<br>
+        地球への貢献度：{{percent_score}}%</p>
+    {% if percent_score == 100 %}
+    <p class="lead mb-0 centered-form">エコランク：S</p>
+    {% elif percent_score >= 90 and percent_score < 100 %}
+    <p class="lead mb-0 centered-form">エコランク：A+</p>
+    {% elif percent_score >= 80 and percent_score < 90 %}
+    <p class="lead mb-0 centered-form">エコランク：A</p>
+    {% elif percent_score >= 70 and percent_score < 80 %}
+    <p class="lead mb-0 centered-form">エコランク：B+</p>
+    {% elif percent_score >= 60 and percent_score < 70 %}
+    <p class="lead mb-0 centered-form">エコランク：B</p>
+    {% elif percent_score >= 50 and percent_score < 60 %}
+    <p class="lead mb-0 centered-form">エコランク：C+</p>
+    {% elif percent_score >= 40 and percent_score < 50 %}
+    <p class="lead mb-0 centered-form">エコランク：C</p>
+    {% elif percent_score >= 30 and percent_score < 40 %}
+    <p class="lead mb-0 centered-form">エコランク：D+</p>
+    {% elif percent_score >= 20 and percent_score < 30 %}
+    <p class="lead mb-0 centered-form">エコランク：D</p>
+    {% elif percent_score >= 10 and percent_score < 20 %}
+    <p class="lead mb-0 centered-form">エコランク：E+</p>
+    {% elif percent_score >= 1 and percent_score < 10 %}
+    <p class="lead mb-0 centered-form">エコランク：E</p>
+    {% elif percent_score == 0 %}
+    <p class="lead mb-0 centered-form">エコランク：Z</p>
+    {% endif %}
+{% endif %}
+<p></p>
+<div id="three-container"></div>
+{% endblock %}
+
+
+{% block extrajs %}
+<script>
+    // Three.jsの基本設定
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.5, 1000);
+    const renderer = new THREE.WebGLRenderer();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    // three-container 要素を取得して、そこに renderer.domElement を追加
+    const container = document.getElementById('three-container');
+    container.appendChild(renderer.domElement);
+
+    // OrbitControlsの設定
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+    // 背景テクスチャの設定
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.load('/static/assets/textures/space_star.png', function(texture) {
+        scene.background = texture;
+    });
+
+     // 照明の設定
+     const ambientLight = new THREE.AmbientLight(0x404040); // 全体を柔らかく照らす環境光
+     scene.add(ambientLight);
+
+     const directionalLight1 = new THREE.DirectionalLight(0xFFFFFF, 0.5);
+     directionalLight1.position.set(10, 10, 10);
+     scene.add(directionalLight1);
+
+     const directionalLight2 = new THREE.DirectionalLight(0xFFFFFF, 0.5);
+     directionalLight2.position.set(-10, 10, -10);
+     scene.add(directionalLight2);
+
+
+    // GLTFLoaderの設定
+    const loader = new THREE.GLTFLoader();
+    let model; // モデルの参照を格納する変数
+    loader.load(
+        '{{ model_path }}',  // ここにエクスポートしたモデルのパスを指定
+        function (gltf) {
+            model = gltf.scene;
+            scene.add(model);
+            model.scale.set(1, 1, 1);  // モデルのスケール調整
+            model.position.set(0, 0, 0);  // モデルの位置調整
+        },
+        undefined,
+        function (error) {
+            console.error(error);
+        }
+    );
+
+    camera.position.z = 5;
+
+    const animate = function () {
+        requestAnimationFrame(animate);
+
+        // モデルが読み込まれた場合にのみ回転させる
+        if (model) {
+            model.rotation.y += 0.005;  // モデルを回転させる
+        }
+
+        controls.update();  // アニメーションループ内でコントロールを更新
+        renderer.render(scene, camera);
+    };
+
+    animate();
+</script>
+
+
+{% endblock %}
+

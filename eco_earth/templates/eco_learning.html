@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eco Learning |Eco Earth{% endblock %}
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+<style>
+    .centered-form {
+        text-align: center;
+    }
+    .centered-form form {
+        display: inline-block;
+        text-align: left;
+    }
+
+    /* チェック項目とチェックボックスのスタイル */
+    table {
+        border-collapse: collapse; /* セルの境界線を重ねる */
+        width: 100%;
+        margin-top: 20px; /* テーブル上部に余白を追加 */
+    }
+    th, td {
+        border: 1px solid black; /* 境界線のスタイルを指定 */
+        padding: 40px; /* セル内の余白を追加 */
+        text-align: left;
+        font-size: 30px;
+    }
+    /* h タグのスタイル */
+    h1 {
+        font-size: 40px; /* h1 タグのフォントサイズを大きくする */
+        text-align: center; /* h1 タグを中央揃えにする */
+        color:forestgreen;
+    }
+    .hover-link {
+        color: black; /* 初期のリンクの色 */
+        text-decoration: none; /* 下線を消す（必要に応じて） */
+    }
+
+    .hover-link:hover {
+        color: forestgreen; /* ホバー時のリンクの色 */
+    }
+</style>
+
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Eco Learning</h1>
+            <p class="lead mb-0">環境問題を解いて、環境に関する知識を得よう！</p>
+        </div>
+</div>
+</header>
+{% endblock %}
+    
+{% block contents %}
+<div class="centered-form">
+<form>
+<table>
+    <tbody>
+        <thead>
+            <tr>
+                <td>問題項目</td>
+                <td>満点</td>
+            </tr>
+        </thead>
+        {% for question in questions %}
+        <tr>
+            <td><a class="hover-link" href="{% url 'eco_earth:eco_learning_question' category=question.category question_num=1 correct_counts=0 %}">{{ question.category }}</a></td>
+            <td>{{ question.perfect_score_count }}回</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</form>
+</div>
+{% endblock %}
+
+
+{% block extrajs %}{% endblock %}
+

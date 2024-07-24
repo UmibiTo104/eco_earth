@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} Followers List |Eco Earth{% endblock %}
+
+{% block active_profile %}active{% endblock %}
+
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+<style>
+.profile-header img {
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    margin-right: 20px;
+}
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Followers List</h1>
+            <p class="lead mb-0">{{user_name}}さんをフォローしているユーザー一覧です。</p>
+        </div>
+</div>
+</header>
+{% endblock %}
+    
+{% block contents %}
+<div>
+    {% if request.user == individual_user %}
+    <a class="btn btn-success float-end"  href="{% url 'eco_earth:profile'%}">Back to profile</a>
+    {% else %}
+    <a class="btn btn-success float-end"  href="{% url 'eco_earth:profile_individual' individual_user %}">Back to profile</a>
+    {% endif %}
+    <a style="margin-right:15px;" class="btn btn-success float-end"  href="{% url 'eco_earth:following_list' individual_user %}">following list</a>
+</div>
+<div class="container my-div-style">
+    {% if followed_users %}
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <ul class="list-group">
+                {% for followed_user in followed_users %}
+                {% if followed_user.user.profile.profile_image %}
+                <div class=" profile-header">
+                    {% if followed_user.user == request.user %}
+                    <a style="color:black;" href="{% url 'eco_earth:profile'%}">
+                    {% else %}
+                    <a style="color:black;" href="{% url 'eco_earth:profile_individual' followed_user.user %}">
+                    {% endif %}
+                    <img src="{{ followed_user.user.profile.profile_image.url }}" alt="プロフィール画像">
+                    {{ followed_user.user.username }}
+                    </a> 
+                </div>
+                {% else %}
+                <div class=" profile-header">
+                    {% if followed_user.user == request.user %}
+                    <a style="color:black;" href="{% url 'eco_earth:profile'%}">
+                    {% else %}
+                    <a style="color:black;" href="{% url 'eco_earth:profile_individual' followed_user.user %}">
+                    {% endif %}
+                    <img src="{% static 'assets/img/default_profile.png'%}" alt="デフォルトプロフィール画像">
+                    {{ followed_user.user.username }}
+                    </a>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% else %}
+    <p style="color:black;" class="lead mb-0 text-center">{{user_name}}さんをフォローしているユーザーはいません。</p>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+
+{% block extrajs %}{% endblock %}
+

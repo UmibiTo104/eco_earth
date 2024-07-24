@@ -1,0 +1,130 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eco Ranking|Eco Earth{% endblock %}
+
+{% block active_eco_ranking %}active{% endblock %}
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+<style>
+    .centered-form {
+        text-align: center;
+    }
+    .centered-form form {
+        display: inline-block;
+        text-align: left;
+    }
+
+    /* チェック項目とチェックボックスのスタイル */
+    table {
+        border-collapse: collapse; /* セルの境界線を重ねる */
+        width: 100%;
+        margin-top: 20px; /* テーブル上部に余白を追加 */
+    }
+    th, td {
+        border: 1px solid black; /* 境界線のスタイルを指定 */
+        padding: 40px; /* セル内の余白を追加 */
+        text-align: left;
+        font-size: 30px;
+    }
+    /* h タグのスタイル */
+    h1 {
+        font-size: 40px; /* h1 タグのフォントサイズを大きくする */
+        text-align: center; /* h1 タグを中央揃えにする */
+        color:forestgreen;
+    }
+
+    img {
+        border-radius: 50%;
+        width: 70px;
+        height: 70px;
+        object-fit: cover;
+        margin-right: 20px;
+    }
+    
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Eco Ranking </h1>
+            <p class="lead mb-0">地球への貢献度の％が高い上位10名のユーザーがこの表にランクインされます。</p>
+        </div>
+</div>
+</header>
+{% endblock %}
+
+{% block contents %}
+<div>
+    <a class="btn btn-success float-end"  href="{% url 'eco_earth:ranking'%}">総合スコア</a>
+</div>
+<div class="centered-form">
+<form method="post">
+    {% csrf_token %}
+    <table>
+        <thead>
+            <tr>
+                <h1>ランキング表　(地球への貢献度)</h1>
+            </tr>
+        </thead>
+        <tbody>
+            
+            {% for rank,user,profile in ranking %}
+            <tr>
+                <td>{{ rank }}位</td>
+                {% if profile.profile_image %}
+                    {% if request.user != user.user %}
+                    <td><a style="color:black;" href="{% url 'eco_earth:profile_individual' profile.user  %}"><img src="{{ profile.profile_image.url }}" alt="プロフィール画像">{{ user.user.username }}</a></td>
+                    {% else %}
+                    <td><a style="color:black;" href="{% url 'eco_earth:profile'%}"><img src="{{ profile.profile_image.url }}" alt="プロフィール画像">{{ user.user.username }}</a></td>
+                    {% endif %}
+                {% else %}
+                    {% if request.user != user.user %}
+                    <td><a style="color:black;" href="{% url 'eco_earth:profile_individual' profile.user %}"><img src="{% static 'assets/img/default_profile.png'%}" alt="デフォルトプロフィール画像">{{ user.user.username }}</a></td>
+                    {% else %}
+                    <td><a style="color:black;" href="{% url 'eco_earth:profile'%}"><img src="{% static 'assets/img/default_profile.png'%}" alt="デフォルトプロフィール画像">{{ user.user.username }}</a></td>
+                    {% endif %}
+                {% endif %}
+                <td>{{ user.percent }}％</td>
+                {% if user.percent == 100 %}
+                <td>S</td>
+                {% elif user.percent >= 90 and user.percent < 100 %}
+                <td>A+</td>
+                {% elif user.percent >= 80 and user.percent < 90 %}
+                <td>A</td>
+                {% elif user.percent >= 70 and user.percent < 80 %}
+                <td>B+</td>
+                {% elif user.percent >= 60 and user.percent < 70 %}
+                <td>B</td>
+                {% elif user.percent >= 50 and user.percent < 60 %}
+                <td>C+</td>
+                {% elif user.percent >= 40 and user.percent < 50 %}
+                <td>C</td>
+                {% elif user.percent >= 30 and user.percent < 40 %}
+                <td>D+</td>
+                {% elif user.percent >= 20 and user.percent < 30 %}
+                <td>D</td>
+                {% elif user.percent >= 10 and user.percent < 20 %}
+                <td>E+</td>
+                {% elif user.percent >= 1 and user.percent < 10 %}
+                <td>E</td>
+                {% elif user.percent == 0 %}
+                <td>Z</td>
+                {% endif %}
+            </tr>
+        　　{% endfor %}
+            
+        </tbody>
+    </table>
+    <p></p>
+</form>
+</div>
+{% endblock %}
+
+
+{% block extrajs %}{% endblock %}
+

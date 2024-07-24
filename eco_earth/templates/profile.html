@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pfofile|Eco Earth{% endblock %}
+
+{% block active_profile %}active{% endblock %}
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+<style>
+    /* Profile Page Styles */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f9;
+    margin: 0;
+    padding: 0;
+}
+
+.profile-container {
+    width: 80%;
+    max-width: 1000px;
+    margin: 20px auto;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.profile-header img {
+    border-radius: 50%;
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    margin-right: 20px;
+}
+
+.profile-header h1 {
+    font-size: 2em;
+    margin: 0;
+}
+
+.profile-header p {
+    margin: 5px 0;
+    color: #666;
+}
+
+.profile-details {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.profile-details .detail {
+    flex: 1 1 45%;
+    margin: 10px 0;
+}
+
+.profile-details .detail h2 {
+    font-size: 1.2em;
+    margin: 10px 0;
+}
+
+.profile-details .detail p {
+    color: #333;
+}
+
+.profile-follow {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+}
+
+.profile-follow .follow-item {
+    text-align: center;
+}
+
+.profile-follow .follow-item h3 {
+    font-size: 1.5em;
+    margin: 0;
+    color: #333;
+}
+
+.profile-follow .follow-item p {
+    margin: 5px 0 0;
+    color: #666;
+}
+
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Profile</h1>
+        </div>
+</div>
+</header>
+{% endblock %}
+    
+{% block contents %}
+<div class="profile-container">
+    {% if request.path == '/profile/' %} 
+    <div>
+        <a class="btn btn-success float-end"  href="{% url 'eco_earth:profile_setting' profile.pk %}">Setting</a>
+    </div>
+    {% else %}
+        {% if request.user in followers_array%}
+        <button id="follow-btn" class="btn btn-danger float-end">
+            Unfollow
+        </button>
+        {% else %}
+        <button id="follow-btn" class="btn btn-success float-end">
+            Follow
+        </button>
+        {% endif %}
+    
+    {% endif %}
+    <div>
+        {% if score_rank and percent_rank %}
+        <p style="color:red;">※総合スコア、地球への貢献度ランキングTOP10入り<br>
+            総合スコアランキング：{{score_rank}}位<br>
+            地球への貢献度ランキング：{{percent_rank}}位
+        </p>
+        {% elif score_rank %}
+        <p style="color:red;">※総合スコアランキングTOP10入り<br>
+            総合スコアランキング：{{score_rank}}位
+        </p>
+        {% elif percent_rank %}
+        <p style="color:red;">※地球への貢献度ランキングTOP10入り<br>
+            地球への貢献度ランキング：{{percent_rank}}位
+        </p>
+        {% endif %}
+    </div>
+    <div class="profile-header">
+        {% if profile.profile_image %}
+            <img src="{{ profile.profile_image.url }}" alt="プロフィール画像">
+        {% else %}
+            <img src="{% static 'assets/img/default_profile.png'%}" alt="デフォルトプロフィール画像">
+        {% endif %}
+        <div>
+            <h1>{{ profile.user.username }}</h1>  
+        </div>
+        <div style="margin-left: 100px;">
+            <h>コメント</h>
+            {% if profile.comment != None %}
+            <p>{{ profile.comment }}</p>
+            {% else %}
+            <p>コメントがありません。</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="profile-follow">
+        <div class="follow-item">
+            <h3>{{ total_score }}</h3>
+            <p>トータルスコア</p>
+        </div>
+    {% if request.path == '/profile/' %}
+        {% if percent == 100 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">S</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 90 and percent < 100 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">A+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 80 and percent < 90 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">A</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 70 and percent < 80 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">B+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 60 and percent < 70 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">B</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 50 and percent < 60 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">C+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 40 and percent < 50 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">C</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 30 and percent < 40 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">D+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 20 and percent < 30 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">D</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 10 and percent < 20 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">E+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 1 and percent < 10 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">E</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent == 0 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:eco_earth'%}">Z</a>
+                <p>エコランク</p>
+            </div>
+        {% endif %}
+    {% else %}
+    {% if percent == 100 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user %}">S</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 90 and percent < 100 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user %}">A+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 80 and percent < 90 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user %}">A</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 70 and percent < 80 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user%}">B+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 60 and percent < 70 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user%}">B</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 50 and percent < 60 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user%}">C+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 40 and percent < 50 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user%}">C</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 30 and percent < 40 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user%}">D+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 20 and percent < 30 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user%}">D</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 10 and percent < 20 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user %}">E+</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent >= 1 and percent < 10 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user %}">E</a>
+                <p>エコランク</p>
+            </div>
+        {% elif percent == 0 %}
+            <div class="follow-item">
+                <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual_eco_earth' profile.user %}">Z</a>
+                <p>エコランク</p>
+            </div>
+        {% endif %}
+    {% endif %}
+
+        {% if request.path == '/profile/' %} 
+        <div class="follow-item">
+            <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:post_private' %}">{{ post_count }}</a>
+            <p>投稿</p>
+        </div>
+        {% else %}
+        <div class="follow-item">
+            <a style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:individual' profile.user %}">{{ post_count }}</a>
+            <p>投稿</p>
+        </div>
+        {% endif %}
+
+    {% if request.path == '/profile/' %} 
+        <div class="follow-item">
+            <a id="following-count" style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:following_list' profile.user %}">{{ following.count }}</a>
+            <p>フォロー中</p>
+        </div>
+        <div class="follow-item">
+            <a id="followers-count" style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:followers_list' profile.user %}">{{ followers.count }}</a>
+            <p>フォロワー</p>
+        </div>
+    {% else %}
+        {% if request.user in followers_array and request.user in following_array %}
+        <div class="follow-item">
+            <a id="following-count" style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:following_list' profile.user %}">{{ following.count }}</a>
+            <p>フォロー中</p>
+        </div>
+        <div class="follow-item">
+            <a id="followers-count" style="font-size: 1.3em; margin: 0; color: #333;" href="{% url 'eco_earth:followers_list' profile.user %}">{{ followers.count }}</a>
+            <p>フォロワー</p>
+        </div>
+        {% else %}
+        <div class="follow-item">
+            <p id="following-count" style="font-size: 1.3em; margin: 0; color: #333;" >{{ following.count }}</p>
+            <p>フォロー中</p>
+        </div>
+        <div class="follow-item">
+            <p  id ="followers-count" style="font-size: 1.3em; margin: 0; color: #333;">{{ followers.count }}</p>
+            <p>フォロワー</p>
+        </div>
+        {% endif %}
+    {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}
+
+
+{% block extrajs %}
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function() {
+    const followBtn = document.getElementById('follow-btn');
+    const followingCountElem = document.getElementById('following-count');
+    const followersCountElem = document.getElementById('followers-count');
+    followBtn.addEventListener('click', function() {
+        const userId = "{{ profile.user.id }}";
+        const url = "{% url 'eco_earth:follow_toggle' profile.user.id %}";
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status) {
+                followBtn.textContent = 'Unfollow';
+                followBtn.classList.remove('btn-success');
+                followBtn.classList.add('btn-danger');
+            } else {
+                followBtn.textContent = 'Follow';
+                followBtn.classList.remove('btn-danger');
+                followBtn.classList.add('btn-success');
+            }
+
+            // Update the counts
+            followingCountElem.textContent = data.following_count;
+            followersCountElem.textContent = data.followers_count;
+        })
+        .catch(error => console.error('Error:', error));
+    });
+});
+</script>
+{% endblock %}
+

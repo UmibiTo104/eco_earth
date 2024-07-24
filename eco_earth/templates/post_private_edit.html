@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}投稿編集|Eco Earth{% endblock %}
+
+{% block active_post %}active{% endblock %}
+
+{% block contents %}
+<div class="container my-div-style">
+    <div class="row">
+        <form method="POST" enctype='multipart/form-data'>
+            {% csrf_token %}
+            <table class="table">
+                {{ form.as_table }}
+            </table>
+            <button class="btn btn-success" type="submit">Update</button>
+            <a class="btn btn-secondary ml-2" href="{% url 'eco_earth:edit_private' object.pk %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrajs %}
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        //既に写真や動画がアップされているかどうか判断する関数
+        function getPreviousLink(elementId) {
+            const element = document.querySelector(elementId);
+            if (element && element.previousElementSibling) {
+                return element.previousElementSibling.previousElementSibling.previousElementSibling.previousElementSibling;
+            }
+            return null;
+        }
+        
+        const photo1Link = getPreviousLink('#id_photo1');
+        const photo2Link = getPreviousLink('#id_photo2');
+        const photo3Link = getPreviousLink('#id_photo3');
+        const photo4Link = getPreviousLink('#id_photo4');
+        const photo5Link = getPreviousLink('#id_photo5');
+        const video1Link = getPreviousLink('#id_video1');
+        const video2Link = getPreviousLink('#id_video2');
+        const video3Link = getPreviousLink('#id_video3');
+        
+ 
+        // 既にアップされている写真と動画のフィールドを取得
+        const photo1 = document.querySelector('#id_photo1');
+        const photo2 = document.querySelector('#id_photo2');
+        const photo3 = document.querySelector('#id_photo3');
+        const photo4 = document.querySelector('#id_photo4');
+        const photo5 = document.querySelector('#id_photo5');
+        const video1 = document.querySelector('#id_video1');
+        const video2 = document.querySelector('#id_video2');
+        const video3 = document.querySelector('#id_video3');
+        
+        photo2.style.display = 'none';
+        photo3.style.display = 'none';
+        photo4.style.display = 'none';
+        photo5.style.display = 'none';
+        video2.style.display = 'none';
+        video3.style.display = 'none';
+
+    
+        // 写真と動画のリンクがnullでない場合は表示する
+        if (photo1Link) {
+            photo2.style.display = 'inline';
+        }
+    
+        if (photo2Link) {
+            photo3.style.display = 'inline';
+        }
+    
+        if (photo3Link) {
+            photo4.style.display = 'inline';
+        }
+    
+        if (photo4Link) {
+            photo5.style.display = 'inline';
+        }
+    
+        if (video1Link) {
+            video2.style.display = 'inline';
+        }
+    
+        if (video2Link) {
+            video3.style.display = 'inline';
+        }
+    
+        // 写真のフィールドが変更された場合の処理
+        photo1.addEventListener('change', function() {
+            if (this.value) {
+                photo2.style.display = 'inline';
+            } else {
+                photo2.style.display = 'none';
+                photo3.style.display = 'none';
+                photo4.style.display = 'none';
+                photo5.style.display = 'none';
+            }
+        });
+    
+        photo2.addEventListener('change', function() {
+            if (this.value) {
+                photo3.style.display = 'inline';
+            } else {
+                photo3.style.display = 'none';
+                photo4.style.display = 'none';
+                photo5.style.display = 'none';
+            }
+        });
+    
+        photo3.addEventListener('change', function() {
+            if (this.value) {
+                photo4.style.display = 'inline';
+            } else {
+                photo4.style.display = 'none';
+                photo5.style.display = 'none';
+            }
+        });
+    
+        photo4.addEventListener('change', function() {
+            if (this.value) {
+                photo5.style.display = 'inline';
+            } else {
+                photo5.style.display = 'none';
+            }
+        });
+    
+        // 動画のフィールドが変更された場合の処理
+        video1.addEventListener('change', function() {
+            if (this.value) {
+                video2.style.display = 'inline';
+            } else {
+                video2.style.display = 'none';
+                video3.style.display = 'none';
+            }
+        });
+    
+        video2.addEventListener('change', function() {
+            if (this.value) {
+                video3.style.display = 'inline';
+            } else {
+                video3.style.display = 'none';
+            }
+        });
+    });
+    
+</script>
+{% endblock %}
