@@ -36,7 +36,7 @@ class OnlyYouMixin(UserPassesTestMixin):
     
         
 class IndexView(generic.TemplateView):
-    template_name = "Index.html" 
+    template_name = "index.html" 
     
     # 一日一回チェックしたら、もうチェックできないようにする
     def get_context_data(self, **kwargs):
