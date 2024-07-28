@@ -10,3 +10,7 @@ app = Celery('django_sns')
 app.config_from_object('django.conf:settings', namespace='CELERY')
 
 app.autodiscover_tasks(lambda: settings.INSTALLED_APPS)
+
+# Enable broker connection retry on startup
+app.conf.broker_connection_retry_on_startup = True
+
