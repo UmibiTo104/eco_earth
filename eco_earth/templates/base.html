@@ -72,6 +72,11 @@
                             <li class="nav-item">
                                 <a class="nav-link{% block active_profile %}{% endblock %}" href="{% url 'eco_earth:profile'%}">Profile</a>
                             </li>
+                            {% comment %} 追加 {% endcomment %}
+                            <li class="nav-item">
+                                <a class="nav-link{% block active_noticesetting %}{% endblock %}" href="{% url 'eco_earth:notice_setting'%}">Notice Setting</a>
+                            </li>
+                            {% comment %} ここまで {% endcomment %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'account_logout'%}">Log Out</a>
                             </li>

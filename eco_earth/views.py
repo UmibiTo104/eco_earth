@@ -11,7 +11,7 @@ import logging
 from django.urls import reverse_lazy,reverse
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin,UserPassesTestMixin
-from .models import Post,CustomUser,Comment,Category,CheckItem, Daily_score, Total_score, Checked_item,UserFollow,Profile,UserCategoryScore,Question
+from .models import Post,CustomUser,Comment,Category,CheckItem, Daily_score, Total_score, Checked_item,UserFollow,Profile,UserCategoryScore,Question,Notice_Setting_User
 from django.http import JsonResponse,HttpResponse
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
@@ -62,6 +62,16 @@ class InquiryView(generic.FormView):
         logger.info('Inquiry sent by {}'.format(form.cleaned_data['name']))
         return super().form_valid(form)
 
+class Notice_SettingView(LoginRequiredMixin,generic.TemplateView):
+    template_name = "setting.html"
+    
+@login_required
+def toggle_notice_setting(request):
+    notice_setting_user,created = Notice_Setting_User.objects.get_or_create(user=request.user)
+    notice_setting_user.notice_setting = not notice_setting_user.notice_setting
+    notice_setting_user.save()
+    return JsonResponse({'notice_setting': notice_setting_user.notice_setting})
+    
 class Eco_LearningView(LoginRequiredMixin,generic.TemplateView):
     template_name = "eco_learning.html"  
     

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notice Setting|Eco Earth{% endblock %}
+
+{% block active_noticesetting %}active{% endblock %}
+
+{% block head %}
+
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Notice Setting</h1>
+            <p class="lead mb-0" style="color:forestgreen;">通知を受信するかしないか設定できます</p>
+        </div>
+</div>
+</header>
+{% endblock %}
+    
+{% block contents %}
+<div class="container">
+    <h1>通知設定
+    <div id="toggle-notice-setting" >
+        {% if user.notice_setting_user.notice_setting %}
+            <i id="toggle-icon" class="bi bi-toggle-on" style="color:forestgreen;"></i> 
+        {% else %}
+            <i id="toggle-icon" class="bi bi-toggle-off" style="color:forestgreen;"></i> 
+        {% endif %}
+    </div>
+</h1>
+</div>
+{% endblock %}
+
+
+{% block extrajs %}
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('toggle-notice-setting').addEventListener('click', function() {
+            fetch('/toggle-notice-setting/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                const icon = document.getElementById('toggle-icon');
+                const button = document.getElementById('toggle-notice-setting');
+                if (data.notice_setting) {
+                    icon.classList.remove('bi-toggle-off');
+                    icon.classList.add('bi-toggle-on');
+                    button.innerHTML = '<i id="toggle-icon" class="bi bi-toggle-on" style="color:forestgreen;"></i> ';
+                } else {
+                    icon.classList.remove('bi-toggle-on');
+                    icon.classList.add('bi-toggle-off');
+                    button.innerHTML = '<i id="toggle-icon" class="bi bi-toggle-off" style="color:forestgreen;"></i> ';
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    });   
+</script>
+{% endblock %}
+
