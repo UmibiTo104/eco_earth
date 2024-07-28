@@ -4,7 +4,8 @@ from django.contrib.staticfiles.urls import static
 from .import settings_common,settings_dev
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    #path('admin/', admin.site.urls),#管理サイトの旧URLはコメントアウト
+    path('cmd/', admin.site.urls), #管理サイトの新URLを登録
     path('', include('eco_earth.urls')),
     path('accounts/', include('allauth.urls')),
 ]

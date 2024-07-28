@@ -15,7 +15,7 @@ STATIC_ROOT = '/usr/share/nginx/html/static'
 MEDIA_ROOT = '/usr/share/nginx/html/media'
 
 #Amazon SES関連設定
-AWS_SES_ACCESS_KEY_ID = os.environ.get('AWS_SES_ACCESS_KYE_ID')
+AWS_SES_ACCESS_KEY_ID = os.environ.get('AWS_SES_ACCESS_KEY_ID')
 AWS_SES_SECRET_ACCESS_KEY = os.environ.get('AWS_SES_SECRET_ACCESS_KEY')
 EMAIL_BACKEND = 'django_ses.SESBackend'
 EMAIL_HOST = 'email-smtp.us-east-1.amazonaws.com'  # SESのSMTPエンドポイント
