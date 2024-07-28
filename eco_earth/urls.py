@@ -2,7 +2,7 @@ from django.urls import path
 from . import views
 from .views import like_post,get_more_content,create_comment,get_post_comments,edit_comment,delete_comment,like_comment,like_comment_ex,get_reply_comments\
     ,create_reply,like_reply_ex,like_reply,create_reply_reply,delete_reply,edit_reply,follow_user,unfollow_user,eco_learning_question,score_result\
-    ,report_post
+    ,report_post,toggle_notice_setting
 
 
 app_name = 'eco_earth'
@@ -12,6 +12,7 @@ urlpatterns = [
     path('learning/',views.Eco_LearningView.as_view(),name="learning"),
     path('user_search/',views.User_SearchView.as_view(),name="search"),
     path('profile/',views.ProfileView.as_view(),name="profile"),
+    path('notice_setting/',views.Notice_SettingView.as_view(),name="notice_setting"),
     path('profile_setting/<int:pk>/',views.Profile_SettingView.as_view(),name="profile_setting"),
     path('profile_individual/<str:other>/',views.Profile_IndividualView.as_view(),name="profile_individual"),
     path('ranking/', views.RankingView.as_view(), name="ranking"),
@@ -79,5 +80,7 @@ urlpatterns = [
     path('follow_toggle/<int:user_id>/',views.ToggleFollowView.as_view(), name='follow_toggle'),
     path('followers_list/<str:individual_user>/',views.Followers_ListView.as_view(), name='followers_list'),     
     path('following_list/<str:individual_user>/',views.Following_ListView.as_view(), name='following_list'),  
-    path('report/<int:pk>/', report_post, name='report_post'),             
+    path('report/<int:pk>/', report_post, name='report_post'), 
+    path('toggle-notice-setting/',toggle_notice_setting, name='toggle_notice_setting'),
+                
 ]

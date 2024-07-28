@@ -1,10 +1,11 @@
 from .settings_common import *
+import json
 
 #本番運用環境用にセキュリティーを生成し環境変数から読み込む
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 
 #デバックモードを有効にするかどうか(本番運用では必ずFalseにする)
-DEBUG = False
+DEBUG = True
 
 #許可するホスト名のリスト
 ALLOWED_HOSTS = [os.environ.get('ALLOWED_HOSTS')]
@@ -17,6 +18,21 @@ MEDIA_ROOT = '/usr/share/nginx/html/media'
 AWS_SES_ACCESS_KEY_ID = os.environ.get('AWS_SES_ACCESS_KYE_ID')
 AWS_SES_SECRET_ACCESS_KEY = os.environ.get('AWS_SES_SECRET_ACCESS_KEY')
 EMAIL_BACKEND = 'django_ses.SESBackend'
+EMAIL_HOST = 'email-smtp.us-east-1.amazonaws.com'  # SESのSMTPエンドポイント
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.environ.get('AWS_SES_SMTP_USER')
+EMAIL_HOST_PASSWORD = os.environ.get('AWS_SES_SMTP_PASSWORD')
+DEFAULT_FROM_EMAIL = os.environ.get('FROM_EMAIL')
+
+CELERY_ACCEPT_CONTENT = json.loads(os.getenv('CELERY_ACCEPT_CONTENT'))
+CELERY_TASK_SERIALIZER = os.getenv('CELERY_TASK_SERIALIZER')
+CELERY_RESULT_SERIALIZER = os.getenv('CELERY_RESULT_SERIALIZER')
+CELERY_TIMEZONE = os.getenv('CELERY_TIMEZONE')
+
+# Celery の設定
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL')
+CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND')
 
 #ロギング
 LOGGING = {
@@ -55,3 +71,18 @@ LOGGING = {
         },
     }
 }
+
+#セキュリティ関連設定
+#security.W004
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+#security.W008
+SECURE_SSL_REDIRECT = True
+#security.W012
+SESSION_COOKIE_SECURE = True
+#security.W016
+CSRF_COOKIE_SECURE = True
+#security.W021
+SECURE_HSTS_PRELOAD = True
+
+

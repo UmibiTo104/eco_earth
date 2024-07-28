@@ -61,7 +61,6 @@ class Comment(models.Model):
             
 
 
-
 class CheckItem(models.Model):
     item_name = models.CharField(max_length=100)
     weight = models.IntegerField(default=5)
@@ -135,3 +134,9 @@ class UserCategoryScore(models.Model):
 
     def __str__(self):
         return f'{self.user.username} - Category {self.category} - Perfect Scores: {self.perfect_score_count}'
+    
+class Notice_Setting_User(models.Model):
+    user = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='notice_setting_user')
+    notice_setting = models.BooleanField(default=True)
+    
+    
