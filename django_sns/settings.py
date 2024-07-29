@@ -24,6 +24,8 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.environ.get('AWS_SES_SMTP_USER')
 EMAIL_HOST_PASSWORD = os.environ.get('AWS_SES_SMTP_PASSWORD')
 DEFAULT_FROM_EMAIL = os.environ.get('FROM_EMAIL')
+AWS_SES_REGION_NAME = 'us-east-1'
+
 
 CELERY_ACCEPT_CONTENT = json.loads(os.environ.get('CELERY_ACCEPT_CONTENT','["json"]'))
 CELERY_TASK_SERIALIZER = os.environ.get('CELERY_TASK_SERIALIZER','json')
