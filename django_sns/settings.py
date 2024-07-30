@@ -88,7 +88,7 @@ CSRF_COOKIE_SECURE = True
 #security.W021
 SECURE_HSTS_PRELOAD = True
 
-#beat_schedule 通知
+#beat_schedule チェック促進通知メールを送信する時刻設定
 def get_beat_schedule():
     send_notice_email_enabled = os.environ.get('SEND_NOTICE_EMAIL_ENABLED', 'True') == 'True'
 
@@ -97,7 +97,7 @@ def get_beat_schedule():
     if send_notice_email_enabled:
         beat_schedule['send_notice_email_to_users'] = {
             'task': 'eco_earth.tasks.send_notice_email_to_users',
-            'schedule': crontab(hour=15, minute=40, day_of_week='*'),
+            'schedule': crontab(hour=20, minute=0, day_of_week='*'),
         }
 
     return beat_schedule
