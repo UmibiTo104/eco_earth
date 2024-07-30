@@ -18,18 +18,18 @@ def send_notice_email_to_users():
             users_to_email.append(user)
     
     # メール送信バッチサイズ
-    batch_size = 10
+    #batch_size = 10
     
     # ユーザーリストをバッチに分割して送信
-    for i in range(0, len(users_to_email), batch_size):
-        batch = users_to_email[i:i + batch_size]
-        recipient_list = [user.email for user in batch]
-
+    #for i in range(0, len(users_to_email), batch_size):
+    for user in users_to_email:
+        #batch = users_to_email[i:i + batch_size]
+        #recipient_list = [user.email for user in batch]
         subject = 'エコチェックリストのリマインド'
         message = 'エコチェックリストのチェックがまだ行われていません。\n今日一日の自身のエコ活動を見直し、チェックましょう!\n\n以下のリンクからチェック\nhttps://eco-record.ecoearth-sns.com/'
         from_email = settings.DEFAULT_FROM_EMAIL
 
-        send_mail(subject, message, from_email, recipient_list)
+        send_mail(subject, message, from_email, [user.email])
         
         # 次のバッチ送信前に1秒間スリープ
         time.sleep(1)
