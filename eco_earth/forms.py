@@ -119,7 +119,23 @@ class CheckItemForm(forms.Form):
         
         
 class ProfileForm(forms.ModelForm):
+    username = forms.CharField(max_length=15, required=True)  # CustomUserのusernameフィールドを追加
+    
     class Meta:
         model = Profile
-        fields = ['comment', 'profile_image']
+        fields = ['username', 'comment', 'profile_image']  # usernameフィールドを追加
+
+    def __init__(self, *args, **kwargs):
+        super(ProfileForm, self).__init__(*args, **kwargs)
+        # フォーム初期化時に現在のusernameを設定
+        self.fields['username'].initial = self.instance.user.username
+
+    def save(self, commit=True):
+        # Profileインスタンスを保存する前に、CustomUserのusernameを更新
+        profile = super(ProfileForm, self).save(commit=False)
+        profile.user.username = self.cleaned_data['username']
+        if commit:
+            profile.user.save()  # CustomUserインスタンスを保存
+            profile.save()       # Profileインスタンスを保存
+        return profile
     

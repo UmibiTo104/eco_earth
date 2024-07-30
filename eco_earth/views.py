@@ -383,7 +383,9 @@ class Profile_SettingView(LoginRequiredMixin,generic.UpdateView):
     
     def form_valid(self,form):
         messages.success(self.request,'変更しました。')
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        form.instance.user.save()  # CustomUserモデルの変更を保存
+        return response
     
     def form_invalid(self,form):
         messages.error(self.request,"変更できませんでした。")
