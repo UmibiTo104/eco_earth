@@ -1,5 +1,6 @@
 from .settings_common import *
 import json
+from celery.schedules import crontab
 
 #本番運用環境用にセキュリティーを生成し環境変数から読み込む
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
@@ -86,5 +87,21 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 #security.W021
 SECURE_HSTS_PRELOAD = True
+
+#beat_schedule 通知
+def get_beat_schedule():
+    send_notice_email_enabled = os.environ.get('SEND_NOTICE_EMAIL_ENABLED', 'True') == 'True'
+
+    beat_schedule = {}
+
+    if send_notice_email_enabled:
+        beat_schedule['send_notice_email_to_users'] = {
+            'task': 'eco_earth.tasks.send_notice_email_to_users',
+            'schedule': crontab(hour=15, minute=40, day_of_week='*'),
+        }
+
+    return beat_schedule
+
+CELERY_BEAT_SCHEDULE = get_beat_schedule()
 
 
