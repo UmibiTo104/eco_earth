@@ -1,7 +1,8 @@
 import os
 from django.core.mail import EmailMessage
 from django import forms
-from .models import Post,Comment,Category,CheckItem,Profile
+from .models import Post,Comment,Category,CheckItem,Profile,CustomUser
+from django.core.exceptions import ValidationError
 
 
 class InquiryForm(forms.Form):
@@ -129,6 +130,15 @@ class ProfileForm(forms.ModelForm):
         super(ProfileForm, self).__init__(*args, **kwargs)
         # フォーム初期化時に現在のusernameを設定
         self.fields['username'].initial = self.instance.user.username
+    
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        user_id = self.instance.user.id  # 現在のユーザーのIDを取得
+
+        if CustomUser.objects.filter(username=username).exclude(id=user_id).exists():
+            raise ValidationError("このユーザー名は既に使用されています。別の名前を選んでください。")
+        
+        return username
 
     def save(self, commit=True):
         # Profileインスタンスを保存する前に、CustomUserのusernameを更新
