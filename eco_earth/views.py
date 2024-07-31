@@ -19,6 +19,7 @@ from django.views.generic.edit import FormView
 from django.utils import timezone
 from datetime import timedelta
 from django.contrib.auth.decorators import login_required
+from django.utils.safestring import mark_safe
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,26 @@ class InquiryView(generic.FormView):
         logger.info('Inquiry sent by {}'.format(form.cleaned_data['name']))
         return super().form_valid(form)
 
+class CalendarView(LoginRequiredMixin,generic.TemplateView):
+    template_name = "calendar.html"
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        checked_items = Checked_item.objects.filter(user=self.request.user)
+        
+        # データを辞書形式で格納
+        check_data = {}
+        for item in checked_items:
+            date_str = item.date.strftime('%Y-%m-%d')
+            if date_str not in check_data:
+                check_data[date_str] = {'checked': [], 'not_checked': []}
+            if item.checked_item:
+                check_data[date_str]['checked'].append(item.checked_item.item_name)
+            if item.not_checked_item:
+                check_data[date_str]['not_checked'].append(item.not_checked_item.item_name)
+        
+        context['check_data'] = mark_safe(json.dumps(check_data))
+        return context
 class Notice_SettingView(LoginRequiredMixin,generic.TemplateView):
     template_name = "setting.html"
     

@@ -9,6 +9,7 @@ app_name = 'eco_earth'
 urlpatterns = [
     path('', views.IndexView.as_view(), name="index"),
     path('inquiry/',views.InquiryView.as_view(),name="inquiry"),
+    path('calendar/',views.CalendarView.as_view(),name="calender"),
     path('learning/',views.Eco_LearningView.as_view(),name="learning"),
     path('user_search/',views.User_SearchView.as_view(),name="search"),
     path('profile/',views.ProfileView.as_view(),name="profile"),

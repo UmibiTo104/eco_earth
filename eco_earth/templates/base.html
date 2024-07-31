@@ -67,6 +67,9 @@
                         <ul class="navbar-nav ms-auto">
                             {% if user.is_authenticated %}
                             <li class="nav-item">
+                                <a style="margin-top: 4px;" class="nav-link{% block active_calender %}{% endblock %}" href="{% url 'eco_earth:calender'%}"><i class="bi bi-calendar-check"></i></a>
+                            </li>
+                            <li class="nav-item">
                             <a style="margin-top: 4px;" class="nav-link{% block active_search %}{% endblock %}" href="{% url 'eco_earth:search'%}"><i class="bi bi-search"></i></a>
                             </li>
                             <li class="nav-item">

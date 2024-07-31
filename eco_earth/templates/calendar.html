@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendar Log|Eco Earth{% endblock %}
+
+{% block active_calender %}active{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" type="text/css" href="{% static 'css/calendar.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/5.11.3/locales/ja.min.js"></script>
+
+<style>
+    /* イベントの表示を大きくする */
+    .fc-event-title {
+        font-size: 100px; /* 必要に応じてサイズを調整 */
+        text-align: center; /* 中央揃え */
+        color: #13d613;
+    }
+    /* ×マークと✓マークの位置調整 */
+    .fc-event {
+        display: flex;
+        justify-content: center; /* 中央揃え */
+        align-items: center; /* 垂直方向の中央揃え */
+        height: 100%; /* イベントの高さを調整 */
+    }
+    
+    .fc-event .fc-event-title {
+        margin: 0; /* マージンをリセット */
+    }
+
+
+    /* イベントの青いラインを非表示にする */
+    .fc-event {
+        background-color: transparent !important;
+        border: none !important;
+    }
+
+    /* モーダルのスタイルをカスタマイズ */
+    .modal {
+        display: none; /* 隠すためのデフォルト */
+        position: fixed; /* 固定 */
+        z-index: 1; /* 前面に表示 */
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto; /* スクロール可能にする */
+        background-color: rgb(0,0,0); /* フォールバックカラー */
+        background-color: rgba(0,0,0,0.4); /* 半透明背景 */
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto; /* 15% 上に余白を付け、中央寄せ */
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%; /* 幅を80%に設定 */
+    }
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    /* カレンダーの日付の数字と枠の色を黒にする */
+    .fc-daygrid-day-number {
+        color: black !important;
+    }
+    .fc-theme-standard .fc-scrollgrid {
+        border: 1px solid black !important;
+    }
+    .fc-theme-standard td, .fc-theme-standard th {
+        border: 1px solid black !important;
+    }
+
+    /* 曜日の文字を黒色にする */
+    .fc-col-header-cell-cushion {
+        color: black !important;
+    }
+
+    /* カレンダーの日付の四角のマスの大きさを均等にする */
+    .fc-daygrid-day {
+        height: 170px; /* 必要に応じて高さを調整 */
+    }
+
+    /* カレンダーの大枠を小さくして中央揃えにする */
+    #calendar-container {
+        max-width: 80%; /* 必要に応じて幅を調整 */
+        margin: 0 auto; /* 中央揃え */
+    }
+
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Eco Check Log</h1>
+            <p class="lead mb-0" style="color:forestgreen;">{{user}}さんの日々のエコチェックリストの記録が表示されます</p>
+        </div>
+</div>
+</header>
+{% endblock %}
+    
+{% block contents %}
+<p>※チェックした日付には✓が表示されます。一つもチェック項目を達成できなかった日付には×が表示されます。<br>エコチェックリストの結果を送信していない日付には何も表示されません。</p>
+<div id="calendar"></div>
+
+    <!-- モーダルウィンドウ -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>チェックリスト詳細</h2>
+            <div id="modal-details"></div>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block extrajs %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css">
+<script type="text/javascript" >
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var checkData = {{ check_data|safe }};
+        
+        var events = [];
+        for (var date in checkData) {
+            var checkStatus = checkData[date].checked.length > 0 ? '✔️' : '✘';
+            if (checkStatus) {
+                events.push({
+                    title: checkStatus,
+                    start: date,
+                    extendedProps: {
+                        checked: checkData[date].checked,
+                        not_checked: checkData[date].not_checked
+                    }
+                });
+            }
+        }
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            locale: 'ja',  // 日本語ロケールを設定
+            events: events,
+            eventClick: function(info) {
+                var checkedItems = info.event.extendedProps.checked;
+                var notCheckedItems = info.event.extendedProps.not_checked;
+
+                var modal = document.getElementById("modal");
+                var modalDetails = document.getElementById("modal-details");
+
+                var checkedList = '<strong>Checked items:</strong><ul>';
+                    checkedItems.forEach(function(item) {
+                        checkedList += '<li>' + item + '</li>';
+                    });
+                    checkedList += '</ul>';
+    
+                    var notCheckedList = '<strong>Not checked items:</strong><ul>';
+                    notCheckedItems.forEach(function(item) {
+                        notCheckedList += '<li>' + item + '</li>';
+                    });
+                    notCheckedList += '</ul>';
+    
+                    modalDetails.innerHTML = checkedList + notCheckedList;
+                modal.style.display = "block";
+            }
+        });
+
+        calendar.render();
+
+        // モーダルウィンドウを閉じる
+        var modal = document.getElementById("modal");
+        var span = document.getElementsByClassName("close")[0];
+        span.onclick = function() {
+            modal.style.display = "none";
+        }
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    });
+</script>
+{% endblock %}
+
