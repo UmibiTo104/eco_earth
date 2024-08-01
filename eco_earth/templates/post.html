@@ -2738,7 +2738,7 @@ document.addEventListener("DOMContentLoaded", function () {
 }
 
 function replyupdateLikeButton(commentId,userId,replyId,commentElement,liked,likecount,formattedDate,reply,replycommentElement) {
-    const mentionPattern = /@(\w+)/g;
+    const mentionPattern = /@([\w\u3040-\u30FF\u4E00-\u9FFF]+)/g;
     // コメントテキストを取得
     const commentText = reply.text;
     // メンションを検出して青色に変更
