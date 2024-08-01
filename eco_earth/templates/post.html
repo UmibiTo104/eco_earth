@@ -1077,13 +1077,19 @@
 
                 <div class="card-header">
                         {% if request.user in p.like.all %}
-                        <button type="button" class="like-button" data-post-id="{{ p.id }}" style="border:none;background:none"><i class="fas fa-heart text-danger" data-like-id="{{ p.id }}"></i></button>
-                        <span class="like-count" data-post-id="{{ p.id }}">{{ p.like.count }} </span>
-                        <span>Likes</span>
+                            <button type="button" class="like-button" data-post-id="{{ p.id }}" style="border:none;background:none"><i class="fas fa-heart text-danger" data-like-id="{{ p.id }}"></i></button>
+                            <a href="{% url 'eco_earth:like_user_list' p.id %}" style="color:black;"><span class="like-count" data-post-id="{{ p.id }}">{{ p.like.count }} </span>
+                            <span>Likes</span></a>
                         {% else %} 
-                        <button type="button" class="like-button" data-post-id="{{ p.id }}" style="border:none;background:none"><i class="far fa-heart text-danger" data-like-id="{{ p.id }}"></i></button>
-                        <span class="like-count" data-post-id="{{ p.id }}">{{ p.like.count }} </span>
-                        <span>Likes</span>
+                            {% if p.like.count != 0 %}
+                            <button type="button" class="like-button" data-post-id="{{ p.id }}" style="border:none;background:none"><i class="far fa-heart text-danger" data-like-id="{{ p.id }}"></i></button>
+                            <a href="{% url 'eco_earth:like_user_list' p.id %}" style="color:black;"><span class="like-count" data-post-id="{{ p.id }}">{{ p.like.count }} </span>
+                            <span>Likes</span></a>
+                            {% else %}
+                            <button type="button" class="like-button" data-post-id="{{ p.id }}" style="border:none;background:none"><i class="far fa-heart text-danger" data-like-id="{{ p.id }}"></i></button>
+                            <span class="like-count" data-post-id="{{ p.id }}">{{ p.like.count }} </span>
+                            <span>Likes</span>
+                            {% endif %}
                         {% endif %}
                         <button type="button" class="report-button float-end" data-post-id="{{ p.id }}" style="border:none;background:none"><i class="bi bi-flag"></i></button>
                 </div>
@@ -2475,18 +2481,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function commentupdateLikeButton(commentId,userId,commentElement,liked,likecount,formattedDate,comment,reply_count) {
         var baseUrl = window.location.origin; // 現在のホスト名を取得
+        var comment_like_user_url = baseUrl + '/comment/' + commentId + '/likes/';//コメントにいいねした人リストページへのURL
         if (liked) {
             if(comment.user__id != userId){
             var profileUrl = baseUrl + '/profile_individual/' + comment.user__username + '/';
-            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
                 '<span class="text">' + comment.text + '</span><span>　</span><button type="button" class="comment-like-btn liked" data-comment-id=' + commentId + ' style="border:none;background:none" ><i class="fas fa-heart text-danger" data-like-id='+commentId+'></i></button>' + 
-               '<span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
+               '<a href="' + comment_like_user_url + '" class="bold-text" style="color:black; font-weight: normal;"><span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span></a><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
                '<div class="reply-comment-list" data-comment-id=' + commentId + '></div>';
             }else{
             var profileUrl = baseUrl + '/profile/';
-            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
                     '<span class="text">' + comment.text + '</span><span>　</span><button type="button" class="comment-like-btn liked" data-comment-id=' + commentId + ' style="border:none;background:none" ><i class="fas fa-heart text-danger" data-like-id='+commentId+'></i></button>' + 
-                   '<span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
+                   '<a href="' + comment_like_user_url + '" class="bold-text" style="color:black; font-weight: normal;"><span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span></a><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
                    '<div class="reply-comment-list" data-comment-id=' + commentId + '></div>';    
             }
 
@@ -2582,16 +2589,30 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
             if(comment.user__id != userId){
             var profileUrl = baseUrl + '/profile_individual/' + comment.user__username + '/';
-            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+                if(likecount != 0){
+                commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
                 '<span class="text">' + comment.text + '</span><span>　</span><button type="button" class="comment-like-btn" data-comment-id=' + commentId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+commentId+'></i></button>' + 
-               '<span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
-               '<div class="reply-comment-list" data-comment-id=' + commentId + '></div>';
+                '<a href="' + comment_like_user_url + '" class="bold-text" style="color:black; font-weight: normal;"><span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span></a><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
+                '<div class="reply-comment-list" data-comment-id=' + commentId + '></div>';
+               }else{
+                commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+                '<span class="text">' + comment.text + '</span><span>　</span><button type="button" class="comment-like-btn" data-comment-id=' + commentId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+commentId+'></i></button>' + 
+                '<span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
+                '<div class="reply-comment-list" data-comment-id=' + commentId + '></div>';
+               }
             }else{
             var profileUrl = baseUrl + '/profile/';
-            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
-            '<span class="text">' + comment.text + '</span><span>　</span><button type="button" class="comment-like-btn" data-comment-id=' + commentId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+commentId+'></i></button>' + 
-           '<span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
-           '<div class="reply-comment-list" data-comment-id=' + commentId + '></div>';
+                if(likecount != 0){
+                commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+                '<span class="text">' + comment.text + '</span><span>　</span><button type="button" class="comment-like-btn" data-comment-id=' + commentId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+commentId+'></i></button>' + 
+                '<a href="' + comment_like_user_url + '" class="bold-text" style="color:black; font-weight: normal;"><span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span></a><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
+                '<div class="reply-comment-list" data-comment-id=' + commentId + '></div>';
+                }else{
+                commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + comment.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+                '<span class="text">' + comment.text + '</span><span>　</span><button type="button" class="comment-like-btn" data-comment-id=' + commentId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+commentId+'></i></button>' + 
+                '<span class="comment-like-count" data-comment-id=' + commentId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + commentId + '><i class="far fa-comment-dots"></i></button></span><span class="show-replies"></span></p>'+
+                '<div class="reply-comment-list" data-comment-id=' + commentId + '></div>';
+                }
                }
 
                const showreplybutton = document.createElement('button');
@@ -2744,18 +2765,20 @@ function replyupdateLikeButton(commentId,userId,replyId,commentElement,liked,lik
     // メンションを検出して青色に変更
     const processedText = commentText.replace(mentionPattern, '<span class="mention">@$1</span>');
     var baseUrl = window.location.origin; // 現在のホスト名を取得
+    var reply_like_user_url = baseUrl + '/comment/' + replyId + '/likes/';//replyコメントにいいねした人リストページへのURL
     if (liked) {
         if(reply.user__id != userId){
             var profileUrl = baseUrl + '/profile_individual/' + reply.user__username + '/';
-        commentElement.innerHTML += '<p><a href="' + profileUrl + '"　class="bold-text" style="color:black;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+        commentElement.innerHTML += '<p><a href="' + profileUrl + '"　class="bold-text" style="color:black; font-weight: normal;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
             '<span class="reply_text">'+ processedText + '</span><span>　</span><button type="button" class="reply-like-btn liked" data-reply-id=' + replyId + ' style="border:none;background:none" ><i class="fas fa-heart text-danger" data-like-id='+replyId+'></i></button>' + 
-           '<span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
+           '<a href="' + reply_like_user_url + '" class="bold-text" style="color:black; font-weight: normal;"><span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span></a><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
            }else{
             var profileUrl = baseUrl + '/profile/';
-            commentElement.innerHTML += '<p><a href="' + profileUrl + '"　class="bold-text" style="color:black;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+            commentElement.innerHTML += '<p><a href="' + profileUrl + '"　class="bold-text" style="color:black; font-weight: normal;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
             '<span class="reply_text">'+ processedText + '</span><span>　</span><button type="button" class="reply-like-btn liked" data-reply-id=' + replyId + ' style="border:none;background:none" ><i class="fas fa-heart text-danger" data-like-id='+replyId+'></i></button>' + 
-           '<span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
+           '<a href="' + reply_like_user_url + '" class="bold-text" style="color:black; font-weight: normal;"><span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span></a><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
            }
+           
            const replylikeButton = commentElement.querySelector('.reply-like-btn[data-reply-id="' + replyId + '"]');
                if (replylikeButton) {
                    replylikeButton.addEventListener('click', function() {
@@ -2797,16 +2820,27 @@ function replyupdateLikeButton(commentId,userId,replyId,commentElement,liked,lik
           
     } else {
         if(reply.user__id != userId){
-            var profileUrl = baseUrl + '/profile_individual/' + reply.user__username + '/';
-        commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+        var profileUrl = baseUrl + '/profile_individual/' + reply.user__username + '/';
+            if(likecount != 0){
+            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
             '<span class="reply_text">'+ processedText + '</span><span>　</span><button type="button" class="reply-like-btn" data-reply-id=' + replyId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+replyId+'></i></button>' + 
-           '<span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
+            '<a href="' + reply_like_user_url + '" class="bold-text" style="color:black; font-weight: normal;"><span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span></a><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
            }else{
-            var profileUrl = baseUrl + '/profile/';
-            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
             '<span class="reply_text">'+ processedText + '</span><span>　</span><button type="button" class="reply-like-btn" data-reply-id=' + replyId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+replyId+'></i></button>' + 
-           '<span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
-
+            '<span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
+           }
+        }else{
+        var profileUrl = baseUrl + '/profile/';
+            if(likecount != 0){
+            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+            '<span class="reply_text">'+ processedText + '</span><span>　</span><button type="button" class="reply-like-btn" data-reply-id=' + replyId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+replyId+'></i></button>' + 
+           '<a href="' + reply_like_user_url + '" class="bold-text" style="color:black; font-weight: normal;"><span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span></a><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
+            }else{
+            commentElement.innerHTML += '<p><a href="' + profileUrl + '" class="bold-text" style="color:black; font-weight: normal;">' + reply.user__username +'</a><span class="small-text">'+ '　' + formattedDate + '</span><br>' +
+            '<span class="reply_text">'+ processedText + '</span><span>　</span><button type="button" class="reply-like-btn" data-reply-id=' + replyId + ' style="border:none;background:none" ><i class="far fa-heart text-danger" data-like-id='+replyId+'></i></button>' + 
+            '<span class="reply-like-count" data-reply-id=' + replyId + ' >'+likecount+'Likes</span><span>　</span><span><button type="button" class="reply-comments-btn" data-comment-id=' + replyId + '><i class="far fa-comment-dots"></i></button></span></p>';
+            }
            }
            const replylikeButton = commentElement.querySelector('.reply-like-btn[data-reply-id="' + replyId + '"]');
                if (replylikeButton) {

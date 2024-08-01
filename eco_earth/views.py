@@ -1776,3 +1776,19 @@ def report_post(request,pk):
     
     return JsonResponse({'delete': delete,'judge':judge})
 
+# postのlikeしたユーザー一覧
+@login_required
+def like_user_list(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    like_users = post.like.all()
+    profiles = Profile.objects.filter(user__in=like_users).all()
+    return render(request, 'like_users.html', {'post': post, 'profiles': profiles})
+
+
+# postのlikeしたユーザー一覧
+@login_required
+def Comment_like_user_list(request, comment_id):
+    comment = get_object_or_404(Comment, id=comment_id)
+    like_users = comment.likes.all()
+    profiles = Profile.objects.filter(user__in=like_users).all()
+    return render(request, 'comment_like_users.html', {'comment': comment, 'profiles': profiles})

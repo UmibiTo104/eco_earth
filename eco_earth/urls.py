@@ -2,7 +2,7 @@ from django.urls import path
 from . import views
 from .views import like_post,get_more_content,create_comment,get_post_comments,edit_comment,delete_comment,like_comment,like_comment_ex,get_reply_comments\
     ,create_reply,like_reply_ex,like_reply,create_reply_reply,delete_reply,edit_reply,follow_user,unfollow_user,eco_learning_question,score_result\
-    ,report_post,toggle_notice_setting
+    ,report_post,toggle_notice_setting,like_user_list,Comment_like_user_list
 
 
 app_name = 'eco_earth'
@@ -83,5 +83,6 @@ urlpatterns = [
     path('following_list/<str:individual_user>/',views.Following_ListView.as_view(), name='following_list'),  
     path('report/<int:pk>/', report_post, name='report_post'), 
     path('toggle-notice-setting/',toggle_notice_setting, name='toggle_notice_setting'),
-                
+    path('post-user/<int:post_id>/likes/',like_user_list, name='like_user_list'),
+    path('comment/<int:comment_id>/likes/',Comment_like_user_list, name='comment_like_user_list'),
 ]

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Comment Like Users|Eco Earth{% endblock %}
+
+{% block head %}
+<link href="{% static 'css/blog_home.css' %}" rel="stylesheet">
+<style>
+.profile-header img {
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    margin-right: 20px;
+}
+.title-center {
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="py-5 bg-light border-bottom mb-4">
+<div class="container">
+        <div class="text-center my-5">
+            <h1 class="fw-bolder font-color font">Comment Like Users</h1>
+        </div>
+</div>
+</header>
+{% endblock %}
+
+{% block contents %}
+<div class="container my-div-style">
+    <div style="margin-bottom:30px;">
+        <a class="btn btn-success float-end2" href="javascript:history.back()" >戻る</a>
+    </div>
+<ul>
+    {% for profile in profiles %}
+    {% if profile.user != user %}
+        {% if profile.profile_image %}
+        <div class=" profile-header">
+            <a style="color:black;" href="{% url 'eco_earth:profile_individual' profile.user %}">
+            <img src="{{ profile.profile_image.url }}" alt="プロフィール画像">
+            {{ profile.user }}
+            </a> 
+        </div>
+        {% else %}
+        <div class=" profile-header">
+            <a style="color:black;" href="{% url 'eco_earth:profile_individual' profile.user %}">
+            <img src="{% static 'assets/img/default_profile.png'%}" alt="デフォルトプロフィール画像">
+            {{ profile.user }}
+            </a>
+        </div>
+        {% endif %}
+    {% else %}
+        {% if profile.profile_image %}
+        <div class=" profile-header">
+            <a style="color:black;" href="{% url 'eco_earth:profile' %}">
+            <img src="{{ profile.profile_image.url }}" alt="プロフィール画像">
+            {{ profile.user }}
+            </a> 
+        </div>
+        {% else %}
+        <div class=" profile-header">
+            <a style="color:black;" href="{% url 'eco_earth:profile'%}">
+            <img src="{% static 'assets/img/default_profile.png'%}" alt="デフォルトプロフィール画像">
+            {{ profile.user }}
+            </a>
+        </div>
+        {% endif %}
+    {% endif %}
+    {% endfor %}
+</ul>
+</div>
+
+{% endblock %}
+
+
+{% block extrajs %}
+{% endblock %}
+
