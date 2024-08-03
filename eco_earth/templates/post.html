@@ -2482,6 +2482,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function commentupdateLikeButton(commentId,userId,commentElement,liked,likecount,formattedDate,comment,reply_count) {
         var baseUrl = window.location.origin; // 現在のホスト名を取得
         var comment_like_user_url = baseUrl + '/comment/' + commentId + '/likes/';//コメントにいいねした人リストページへのURL
+        commentElement.innerHTML = ' ';
         if (liked) {
             if(comment.user__id != userId){
             var profileUrl = baseUrl + '/profile_individual/' + comment.user__username + '/';
@@ -2537,7 +2538,7 @@ document.addEventListener("DOMContentLoaded", function () {
                        // サーバーに返信されたコメントを送信する処理を記述
                    console.log('post button clicked. reply text:', replyText);
                        // ここでサーバーに返信内容を送信し、成功したら以下の処理を実行
-                   reply_ex(commentId,userId,replyText,replycommentlist);//ここで返信コメントを表示させる
+                   reply_ex(commentId,userId,replyText,replycommentlist);//ここで返信コメントを表示させる　
                   // commentElement.appendChild(replycommentlist);
                    
                    replyForm.remove();
@@ -2554,12 +2555,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
                 closereplybutton.addEventListener('click', function() {
-                    replycommentlist.innerHTML = ' ';
-                    closereplybutton.style.display = 'none';
-                   // showreplybutton.style.display = 'inline';
-                   commentElement.innerHTML = ' ';
+                   replycommentlist.innerHTML = ' ';
+                   closereplybutton.style.display = 'none';
+                   showreplybutton.style.display = 'inline';
                    likecomment_ex(commentId,userId,commentElement,formattedDate,comment);
-                    });
+                   });
                 
                   });
 
@@ -2571,9 +2571,10 @@ document.addEventListener("DOMContentLoaded", function () {
                         closereplybutton.addEventListener('click', function() {
                         replycommentlist.innerHTML = ' ';
                         closereplybutton.style.display = 'none';
-                       // showreplybutton.style.display = 'inline';
+                       showreplybutton.style.display = 'inline';
                        commentElement.innerHTML = ' ';
                        likecomment_ex(commentId,userId,commentElement,formattedDate,comment);
+
                         });
 
 
@@ -2623,6 +2624,7 @@ document.addEventListener("DOMContentLoaded", function () {
                closereplybutton.classList.add('close-replies-btn');
                closereplybutton.textContent = 'close';
                
+            
 
                const commentlikeButton = commentElement.querySelector('.comment-like-btn[data-comment-id="' + commentId + '"]');
                    if (commentlikeButton) {
@@ -2661,6 +2663,8 @@ document.addEventListener("DOMContentLoaded", function () {
                    replyButton.style.display ='inline';
                    //replycommentElement.style.display = 'none';
 
+
+
                    });
                    cancelButton.addEventListener('click', function() {
                     // 編集フォームを削除し、元のコメントテキストを表示
@@ -2669,13 +2673,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     cancelButton.style.display = 'none';
                     replyButton.style.display ='inline';
                 });
-
+                //絶対にreplyコメントを送信している
                 closereplybutton.addEventListener('click', function() {
-                    replycommentlist.innerHTML = ' ';
-                    closereplybutton.style.display = 'none';
-                   // showreplybutton.style.display = 'inline';
-                   commentElement.innerHTML = ' ';
-                   likecomment_ex(commentId,userId,commentElement,formattedDate,comment);
+                  replycommentlist.innerHTML = ' ';
+                  closereplybutton.style.display = 'none';
+                  showreplybutton.style.display = 'inline';
+                  likecomment_ex(commentId,userId,commentElement,formattedDate,comment);
+                   //koko
                     });
 
                   });
@@ -2687,7 +2691,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         closereplybutton.addEventListener('click', function() {
                         replycommentlist.innerHTML = ' ';
                         closereplybutton.style.display = 'none';
-                        //showreplybutton.style.display = 'inline';
+                        showreplybutton.style.display = 'inline';
                         commentElement.innerHTML = ' ';
                         likecomment_ex(commentId,userId,commentElement,formattedDate,comment);
 
